@@ -27,3 +27,8 @@ The output is JSON, so it can feed `jq`, a log pipeline, or a small dashboard.
 - **Retransmission signal:** detects a repeated source/destination/port/sequence tuple.
 - **Malformed input:** rejects truncated records, oversized captures, invalid IPv4 headers, and truncated TCP headers without reading past buffers.
 
+The Go fixture writes valid Ethernet, IPv4, and TCP headers, including IP and TCP checksums. Its demo contains eight scan SYNs, one duplicated data segment, and a normal response.
+
+## Scope
+
+This is an offline lab, not a full IDS. It supports classic PCAP byte order variants and Ethernet IPv4/TCP frames; it does not yet decode PCAP-NG, VLAN stacks, IPv6, fragmentation, or TCP stream reassembly. Those limits keep the core parser reviewable. A practical next step would add flow expiry and sliding time windows so alert thresholds describe rates rather than an entire capture.
