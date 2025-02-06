@@ -24,3 +24,5 @@ test: build
 check: test
 	go vet ./...
 
+clean:
+	rm -rf bin sample
