@@ -26,5 +26,3 @@ check: test
 
 clean:
 	rm -rf bin sample
-
-# Log: Makefile loaded
