@@ -43,28 +43,3 @@ static void inspect(const std::vector<uint8_t> &packet, Result &result,
     if (!segments.insert(key).second) result.retransmissions++;
 }
 
-static bool analyze(const std::string &path, Result &result) {
-    std::ifstream input(path, std::ios::binary);
-    std::array<uint8_t, 24> global{};
-    if (!input.read(reinterpret_cast<char *>(global.data()), global.size())) return false;
-    bool little;
-    if (global[0] == 0xd4 && global[1] == 0xc3 && global[2] == 0xb2 && global[3] == 0xa1) little = true;
-    else if (global[0] == 0xa1 && global[1] == 0xb2 && global[2] == 0xc3 && global[3] == 0xd4) little = false;
-    else return false;
-    auto read32 = little ? le32 : swapped32;
-    std::unordered_set<std::string> segments;
-    for (;;) {
-        std::array<uint8_t, 16> header{};
-        input.read(reinterpret_cast<char *>(header.data()), header.size());
-        if (input.gcount() == 0) break;
-        if (input.gcount() != static_cast<std::streamsize>(header.size())) { result.malformed++; break; }
-        uint32_t captured = read32(header.data() + 8);
-        if (captured > 65535u) { result.malformed++; break; }
-        std::vector<uint8_t> packet(captured);
-        if (!input.read(reinterpret_cast<char *>(packet.data()), captured)) { result.malformed++; break; }
-        result.packets++;
-        inspect(packet, result, segments);
-    }
-    return true;
-}
-
