@@ -25,3 +25,9 @@ func TestBuildPacketAndPCAP(t *testing.T) {
 	}
 }
 
+func TestRejectsIPv6(t *testing.T) {
+	_, err := EthernetIPv4TCP(TCPPacket{Source: netip.MustParseAddr("::1"), Destination: netip.MustParseAddr("10.0.0.2")})
+	if err == nil {
+		t.Fatal("IPv6 accepted by IPv4 encoder")
+	}
+}
